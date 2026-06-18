@@ -1,0 +1,235 @@
+version: '3.8'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: nexus-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_ERLANG_COOKIE=nexus_secret_cookie_2026
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - nexus-network
+
+  gateway:
+    image: nexusbridge-gateway:latest
+    build:
+      context: .
+      dockerfile: src/Gateway/NexusBridge.Gateway/Dockerfile
+    container_name: nexus-gateway
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5000
+      - ReverseProxy__Clusters__identity-cluster__Destinations__destination1__Address=http://identity:5001/
+      - ReverseProxy__Clusters__products-cluster__Destinations__destination1__Address=http://product:5002/
+      - ReverseProxy__Clusters__cart-cluster__Destinations__destination1__Address=http://cart:5003/
+      - ReverseProxy__Clusters__orders-cluster__Destinations__destination1__Address=http://ordering:5004/
+      - ReverseProxy__Clusters__payments-cluster__Destinations__destination1__Address=http://payment:5005/
+      - ReverseProxy__Clusters__notifications-cluster__Destinations__destination1__Address=http://notification:5006/
+      - ReverseProxy__Clusters__deliveries-cluster__Destinations__destination1__Address=http://delivery:5007/
+    depends_on:
+      identity:
+        condition: service_started
+      product:
+        condition: service_started
+      cart:
+        condition: service_started
+      ordering:
+        condition: service_started
+      payment:
+        condition: service_started
+      notification:
+        condition: service_started
+      delivery:
+        condition: service_started
+    networks:
+      - nexus-network
+
+  identity:
+    image: nexusbridge-identity:latest
+    build:
+      context: .
+      dockerfile: src/Services/Identity/Identity.API/Dockerfile
+    container_name: nexus-identity
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5001
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=identity
+      - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - nexus-network
+
+  product:
+    image: nexusbridge-product:latest
+    build:
+      context: .
+      dockerfile: src/Services/Product/Product.API/Dockerfile
+    container_name: nexus-product
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+      - "5012:5012"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5002;http://+:5012
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=catalog
+      - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - nexus-network
+
+  cart:
+    image: nexusbridge-cart:latest
+    build:
+      context: .
+      dockerfile: src/Services/Cart/Cart.API/Dockerfile
+    container_name: nexus-cart
+    restart: unless-stopped
+    ports:
+      - "5003:5003"
+      - "5013:5013"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5003;http://+:5013
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=cart
+      - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      - Services__ProductGrpcUrl=http://product:5012
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      product:
+        condition: service_started
+    networks:
+      - nexus-network
+
+  ordering:
+    image: nexusbridge-ordering:latest
+    build:
+      context: .
+      dockerfile: src/Services/Ordering/Ordering.API/Dockerfile
+    container_name: nexus-ordering
+    restart: unless-stopped
+    ports:
+      - "5004:5004"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5004
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=ordering
+      - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      - Services__ProductGrpcUrl=http://product:5012
+      - Services__CartGrpcUrl=http://cart:5013
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      product:
+        condition: service_started
+      cart:
+        condition: service_started
+    networks:
+      - nexus-network
+
+  payment:
+    image: nexusbridge-payment:latest
+    build:
+      context: .
+      dockerfile: src/Services/Payment/Payment.API/Dockerfile
+    container_name: nexus-payment
+    restart: unless-stopped
+    ports:
+      - "5005:5005"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5005
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=payment
+      - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - nexus-network
+
+  notification:
+    image: nexusbridge-notification:latest
+    build:
+      context: .
+      dockerfile: src/Services/Notification/Notification.API/Dockerfile
+    container_name: nexus-notification
+    restart: unless-stopped
+    ports:
+      - "5006:5006"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5006
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=notification
+      - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      # - SmtpSettings__ApiKey=${EMAIL_API_KEY:-}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - nexus-network
+
+  delivery:
+    image: nexusbridge-delivery:latest
+    build:
+      context: .
+      dockerfile: src/Services/Delivery/Delivery.API/Dockerfile
+    container_name: nexus-delivery
+    restart: unless-stopped
+    ports:
+      - "5007:5007"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5007
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=delivery
+      - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - nexus-network
+
+  seq:
+    image: datalust/seq:latest
+    container_name: nexus-seq
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+      - "5341:5341"
+    environment:
+      - ACCEPT_EULA=Y
+      - SEQ_FIRSTRUN_NOAUTHENTICATION=true
+    volumes:
+      - seq_data:/data
+    networks:
+      - nexus-network
+
+volumes:
+  rabbitmq_data:
+  seq_data:
+
+networks:
+  nexus-network:
+    driver: bridge

@@ -1,0 +1,72 @@
+# ==========================================
+# .NET Build and Output Artifacts
+# ==========================================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bld/
+[Ll]og/
+[Ll]ogs/
+*.log
+
+
+# ==========================================
+# Visual Studio & JetBrains IDE Files
+# ==========================================
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.suo
+*.suo.tmp
+*.userosscache
+*.userprefs
+*.userOSScache
+_ReSharper.Caches/
+*.DotSettings.user
+
+# ==========================================
+# VS Code Configuration
+# ==========================================
+.vscode/
+!.vscode/extensions.json
+
+# ==========================================
+# Local Secrets & Configurations (CRITICAL)
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.cer
+*.key
+docker-compose.override.yml
+
+# ==========================================
+# Local Scripts & Artifacts
+# ==========================================
+run-all.ps1
+run_local.ps1
+setup_projects.ps1
+artifacts/
+
+# ==========================================
+# HTTP Request Tools (Local logs)
+# ==========================================
+.aspnet/
+.http/
+*.http.user
+
+# ==========================================
+# OS-Specific Files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+

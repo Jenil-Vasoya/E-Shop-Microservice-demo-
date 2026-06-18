@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+option csharp_namespace = "Product.Grpc";
+
+package product;
+
+service ProductGrpc {
+  rpc GetProduct (GetProductRequest) returns (ProductResponse);
+  rpc ReserveStock (ReserveStockRequest) returns (StockResponse);
+  rpc UpdateStock (UpdateStockRequest) returns (StockResponse);
+}
+
+message GetProductRequest {
+  string product_id = 1;
+}
+
+message ProductResponse {
+  string id = 1;
+  string category_id = 2;
+  string name = 3;
+  string description = 4;
+  string sku = 5;
+  double price = 6;
+  int32 stock_quantity = 7;
+  string image_url = 8;
+  bool is_active = 9;
+}
+
+message ReserveStockRequest {
+  string product_id = 1;
+  int32 quantity = 2;
+}
+
+message UpdateStockRequest {
+  string product_id = 1;
+  int32 new_quantity = 2;
+}
+
+message StockResponse {
+  bool success = 1;
+  int32 new_quantity = 2;
+  string message = 3;
+}

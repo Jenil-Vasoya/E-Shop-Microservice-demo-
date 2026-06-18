@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+option csharp_namespace = "Cart.Grpc";
+
+package cart;
+
+service CartGrpc {
+  rpc GetCart (GetCartRequest) returns (CartResponse);
+  rpc ClearCart (ClearCartRequest) returns (ClearCartResponse);
+}
+
+message GetCartRequest {
+  string user_id = 1;
+}
+
+message CartItemResponse {
+  string id = 1;
+  string product_id = 2;
+  string product_name = 3;
+  double unit_price = 4;
+  int32 quantity = 5;
+  string image_url = 6;
+  string added_at = 7;
+}
+
+message CartResponse {
+  string id = 1;
+  string user_id = 2;
+  repeated CartItemResponse items = 3;
+  double total_amount = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+message ClearCartRequest {
+  string user_id = 1;
+}
+
+message ClearCartResponse {
+  bool success = 1;
+  string message = 2;
+}
