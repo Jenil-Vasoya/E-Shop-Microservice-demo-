@@ -7,7 +7,7 @@ using Payment.Domain.Interfaces;
 using Payment.Domain.Events;
 using Payment.Application.DTOs;
 using Payment.Application.Interfaces;
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 
 namespace Payment.Application.Services
 {

@@ -9,7 +9,7 @@ using Ordering.Domain.Interfaces;
 using Ordering.Domain.Events;
 using Ordering.Application.DTOs;
 using Ordering.Application.Interfaces;
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 
 namespace Ordering.Application.Services
 {

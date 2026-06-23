@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 
 namespace Product.API.Middleware
 {

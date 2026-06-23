@@ -1,4 +1,4 @@
-namespace NexusBridge.Shared.Exceptions
+namespace ShopEasy.Shared.Exceptions
 {
     public class ApiErrorResponse
     {

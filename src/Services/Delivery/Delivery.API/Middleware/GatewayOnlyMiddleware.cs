@@ -11,7 +11,7 @@ namespace Delivery.API.Middleware
     {
         private readonly RequestDelegate _next;
         private const string GatewayHeaderName = "X-Gateway-Secret";
-        private const string GatewaySecret = "NexusBridgeSecret2026!";
+        private const string GatewaySecret = "ShopEasySecret2026!";
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GatewayOnlyMiddleware"/> class.
@@ -28,8 +28,9 @@ namespace Delivery.API.Middleware
         {
             var path = context.Request.Path.Value?.ToLowerInvariant() ?? "";
 
-            // Allow health checks, swagger metadata, and gRPC to bypass the gateway check
+            // Allow health checks, metrics, swagger metadata, and gRPC to bypass the gateway check
             if (path.StartsWith("/health") || 
+                path.StartsWith("/metrics") || 
                 path.StartsWith("/swagger") || 
                 path.Contains("swagger-ui") ||
                 (context.Request.ContentType != null && context.Request.ContentType.StartsWith("application/grpc", StringComparison.OrdinalIgnoreCase)))

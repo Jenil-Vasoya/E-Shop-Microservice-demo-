@@ -35,6 +35,7 @@ if (!Directory.Exists(logDirectory))
 }
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
+    .Enrich.WithProperty("Application", "GatewayService")
     .WriteTo.Console()
     .WriteTo.File(Path.Combine(logDirectory, "gateway_log.txt"), rollingInterval: RollingInterval.Day)
 	.WriteTo.Seq(Environment.GetEnvironmentVariable("SeqSettings__ServerUrl") ?? "http://localhost:5341")
@@ -57,7 +58,7 @@ if (app.Environment.IsDevelopment())
 
 app.Use((context, next) =>
 {
-    context.Request.Headers["X-Gateway-Secret"] = "NexusBridgeSecret2026!";
+    context.Request.Headers["X-Gateway-Secret"] = "ShopEasySecret2026!";
     return next();
 });
 

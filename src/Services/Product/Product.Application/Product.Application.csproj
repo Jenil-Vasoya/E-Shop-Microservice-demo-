@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Product.Domain\Product.Domain.csproj" />
-    <ProjectReference Include="..\..\..\Shared\NexusBridge.Shared\NexusBridge.Shared.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ShopEasy.Shared\ShopEasy.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

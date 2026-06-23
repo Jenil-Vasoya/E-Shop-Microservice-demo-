@@ -14,12 +14,12 @@ namespace Delivery.Infrastructure.Consumers
     /// </summary>
     public class OrderCancelledConsumer : IConsumer<OrderCancelledEvent>
     {
-        private readonly IServiceProvider _serviceProvider;
+        private readonly IDeliveryService _deliveryService;
         private readonly ILogger<OrderCancelledConsumer> _logger;
 
-        public OrderCancelledConsumer(IServiceProvider serviceProvider, ILogger<OrderCancelledConsumer> logger)
+        public OrderCancelledConsumer(IDeliveryService deliveryService, ILogger<OrderCancelledConsumer> logger)
         {
-            _serviceProvider = serviceProvider;
+            _deliveryService = deliveryService;
             _logger = logger;
         }
 
@@ -28,10 +28,7 @@ namespace Delivery.Infrastructure.Consumers
             var message = context.Message;
             _logger.LogInformation("Received OrderCancelledEvent for Order {OrderId}. Cancelling delivery.", message.OrderId);
 
-            using var scope = _serviceProvider.CreateScope();
-            var deliveryService = scope.ServiceProvider.GetRequiredService<IDeliveryService>();
-
-            await deliveryService.CancelDeliveryAsync(message.OrderId, context.CancellationToken);
+            await _deliveryService.CancelDeliveryAsync(message.OrderId, context.CancellationToken);
 
             _logger.LogInformation("Delivery cancellation processed for Order {OrderId}.", message.OrderId);
         }

@@ -1,4 +1,4 @@
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 using System;
 using System.IO;
 using System.Text;
@@ -22,6 +22,7 @@ using Product.Infrastructure.Repositories;
 using Product.Infrastructure.Messaging;
 using MassTransit;
 using Product.API.Middleware;
+using OpenTelemetry.Metrics;
 
 // Load .env file variables into environment
 var envDirectory = new DirectoryInfo(Directory.GetCurrentDirectory());
@@ -65,6 +66,7 @@ if (!Directory.Exists(logDirectory))
 }
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
+    .Enrich.WithProperty("Application", "ProductService")
     .WriteTo.Console()
     .WriteTo.File(Path.Combine(logDirectory, "product_log.txt"), rollingInterval: RollingInterval.Day)
 	.WriteTo.Seq(Environment.GetEnvironmentVariable("SeqSettings__ServerUrl") ?? "http://localhost:5341")
@@ -89,6 +91,12 @@ builder.Services.AddControllers()
             throw new AppException("Validation failed", errors);
         };
     });
+
+// Add OpenTelemetry Metrics
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddPrometheusExporter());
 
 // Configure Database
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -133,8 +141,8 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["JwtSettings:Issuer"] ?? "NexusBridge.Gateway",
-        ValidAudience = builder.Configuration["JwtSettings:Audience"] ?? "NexusBridge.Services",
+        ValidIssuer = builder.Configuration["JwtSettings:Issuer"] ?? "ShopEasy.Gateway",
+        ValidAudience = builder.Configuration["JwtSettings:Audience"] ?? "ShopEasy.Services",
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
             builder.Configuration["JwtSettings:Secret"] ?? "SuperSecretKeyThatIsAtLeast32CharactersLongAndSecure!!"))
     };
@@ -242,5 +250,7 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 {
     Predicate = _ => true
 });
+
+app.MapPrometheusScrapingEndpoint();
 
 app.Run();

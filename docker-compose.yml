@@ -3,13 +3,13 @@ version: '3.8'
 services:
   rabbitmq:
     image: rabbitmq:3-management-alpine
-    container_name: nexus-rabbitmq
+    container_name: shopeasy-rabbitmq
     restart: unless-stopped
     ports:
       - "5672:5672"
       - "15672:15672"
     environment:
-      - RABBITMQ_ERLANG_COOKIE=nexus_secret_cookie_2026
+      - RABBITMQ_ERLANG_COOKIE=shopeasy_secret_cookie_2026
       - RABBITMQ_DEFAULT_USER=guest
       - RABBITMQ_DEFAULT_PASS=guest
     volumes:
@@ -20,22 +20,25 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - nexus-network
+      - shopeasy-network
 
   gateway:
-    image: nexusbridge-gateway:latest
+    image: shopeasy-gateway:latest
     build:
       context: .
-      dockerfile: src/Gateway/NexusBridge.Gateway/Dockerfile
-    container_name: nexus-gateway
+      dockerfile: src/Gateway/ShopEasy.Gateway/Dockerfile
+    container_name: shopeasy-gateway
     restart: unless-stopped
     ports:
       - "5000:5000"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5000
+      - SeqSettings__ServerUrl=http://seq:5341
       - ReverseProxy__Clusters__identity-cluster__Destinations__destination1__Address=http://identity:5001/
+      - ReverseProxy__Clusters__products-cluster__LoadBalancingPolicy=RoundRobin
       - ReverseProxy__Clusters__products-cluster__Destinations__destination1__Address=http://product:5002/
+      - ReverseProxy__Clusters__products-cluster__Destinations__destination2__Address=http://product-2:5002/
       - ReverseProxy__Clusters__cart-cluster__Destinations__destination1__Address=http://cart:5003/
       - ReverseProxy__Clusters__orders-cluster__Destinations__destination1__Address=http://ordering:5004/
       - ReverseProxy__Clusters__payments-cluster__Destinations__destination1__Address=http://payment:5005/
@@ -45,6 +48,8 @@ services:
       identity:
         condition: service_started
       product:
+        condition: service_started
+      product-2:
         condition: service_started
       cart:
         condition: service_started
@@ -57,14 +62,14 @@ services:
       delivery:
         condition: service_started
     networks:
-      - nexus-network
+      - shopeasy-network
 
   identity:
-    image: nexusbridge-identity:latest
+    image: shopeasy-identity:latest
     build:
       context: .
       dockerfile: src/Services/Identity/Identity.API/Dockerfile
-    container_name: nexus-identity
+    container_name: shopeasy-identity
     restart: unless-stopped
     ports:
       - "5001:5001"
@@ -73,18 +78,19 @@ services:
       - ASPNETCORE_URLS=http://+:5001
       - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=identity
       - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      - SeqSettings__ServerUrl=http://seq:5341
     depends_on:
       rabbitmq:
         condition: service_healthy
     networks:
-      - nexus-network
+      - shopeasy-network
 
   product:
-    image: nexusbridge-product:latest
+    image: shopeasy-product:latest
     build:
       context: .
       dockerfile: src/Services/Product/Product.API/Dockerfile
-    container_name: nexus-product
+    container_name: shopeasy-product
     restart: unless-stopped
     ports:
       - "5002:5002"
@@ -94,18 +100,41 @@ services:
       - ASPNETCORE_URLS=http://+:5002;http://+:5012
       - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=catalog
       - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      - SeqSettings__ServerUrl=http://seq:5341
     depends_on:
       rabbitmq:
         condition: service_healthy
     networks:
-      - nexus-network
+      - shopeasy-network
+
+  product-2:
+    image: shopeasy-product-2:latest
+    build:
+      context: .
+      dockerfile: src/Services/Product/Product.API/Dockerfile
+    container_name: shopeasy-product-2
+    restart: unless-stopped
+    ports:
+      - "5022:5002"
+      - "5032:5012"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5002;http://+:5012
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=catalog
+      - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      - SeqSettings__ServerUrl=http://seq:5341
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - shopeasy-network
 
   cart:
-    image: nexusbridge-cart:latest
+    image: shopeasy-cart:latest
     build:
       context: .
       dockerfile: src/Services/Cart/Cart.API/Dockerfile
-    container_name: nexus-cart
+    container_name: shopeasy-cart
     restart: unless-stopped
     ports:
       - "5003:5003"
@@ -116,20 +145,21 @@ services:
       - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=cart
       - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
       - Services__ProductGrpcUrl=http://product:5012
+      - SeqSettings__ServerUrl=http://seq:5341
     depends_on:
       rabbitmq:
         condition: service_healthy
       product:
         condition: service_started
     networks:
-      - nexus-network
+      - shopeasy-network
 
   ordering:
-    image: nexusbridge-ordering:latest
+    image: shopeasy-ordering:latest
     build:
       context: .
       dockerfile: src/Services/Ordering/Ordering.API/Dockerfile
-    container_name: nexus-ordering
+    container_name: shopeasy-ordering
     restart: unless-stopped
     ports:
       - "5004:5004"
@@ -140,6 +170,7 @@ services:
       - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
       - Services__ProductGrpcUrl=http://product:5012
       - Services__CartGrpcUrl=http://cart:5013
+      - SeqSettings__ServerUrl=http://seq:5341
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -148,14 +179,14 @@ services:
       cart:
         condition: service_started
     networks:
-      - nexus-network
+      - shopeasy-network
 
   payment:
-    image: nexusbridge-payment:latest
+    image: shopeasy-payment:latest
     build:
       context: .
       dockerfile: src/Services/Payment/Payment.API/Dockerfile
-    container_name: nexus-payment
+    container_name: shopeasy-payment
     restart: unless-stopped
     ports:
       - "5005:5005"
@@ -164,18 +195,19 @@ services:
       - ASPNETCORE_URLS=http://+:5005
       - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=payment
       - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      - SeqSettings__ServerUrl=http://seq:5341
     depends_on:
       rabbitmq:
         condition: service_healthy
     networks:
-      - nexus-network
+      - shopeasy-network
 
   notification:
-    image: nexusbridge-notification:latest
+    image: shopeasy-notification:latest
     build:
       context: .
       dockerfile: src/Services/Notification/Notification.API/Dockerfile
-    container_name: nexus-notification
+    container_name: shopeasy-notification
     restart: unless-stopped
     ports:
       - "5006:5006"
@@ -185,18 +217,19 @@ services:
       - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=notification
       - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
       # - SmtpSettings__ApiKey=${EMAIL_API_KEY:-}
+      - SeqSettings__ServerUrl=http://seq:5341
     depends_on:
       rabbitmq:
         condition: service_healthy
     networks:
-      - nexus-network
+      - shopeasy-network
 
   delivery:
-    image: nexusbridge-delivery:latest
+    image: shopeasy-delivery:latest
     build:
       context: .
       dockerfile: src/Services/Delivery/Delivery.API/Dockerfile
-    container_name: nexus-delivery
+    container_name: shopeasy-delivery
     restart: unless-stopped
     ports:
       - "5007:5007"
@@ -205,15 +238,16 @@ services:
       - ASPNETCORE_URLS=http://+:5007
       - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Database=ecommerce;Username=${DB_USER:-nexus_user};Password=${DB_PASSWORD:-nexus_pass};SearchPath=delivery
       - RabbitMQ__Uri=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASS:-guest}@rabbitmq:5672
+      - SeqSettings__ServerUrl=http://seq:5341
     depends_on:
       rabbitmq:
         condition: service_healthy
     networks:
-      - nexus-network
+      - shopeasy-network
 
   seq:
     image: datalust/seq:latest
-    container_name: nexus-seq
+    container_name: shopeasy-seq
     restart: unless-stopped
     ports:
       - "8081:80"
@@ -224,12 +258,12 @@ services:
     volumes:
       - seq_data:/data
     networks:
-      - nexus-network
+      - shopeasy-network
 
 volumes:
   rabbitmq_data:
   seq_data:
 
 networks:
-  nexus-network:
+  shopeasy-network:
     driver: bridge

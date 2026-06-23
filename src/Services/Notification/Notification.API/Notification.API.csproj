@@ -3,7 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Notification.Infrastructure\Notification.Infrastructure.csproj" />
     <ProjectReference Include="..\Notification.Application\Notification.Application.csproj" />
-    <ProjectReference Include="..\..\..\Shared\NexusBridge.Shared\NexusBridge.Shared.csproj" />
+    <ProjectReference Include="..\..\..\Shared\ShopEasy.Shared\ShopEasy.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,6 +16,7 @@
     </PackageReference>
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.8.1" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.8.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.8.0-beta.1" />
     <PackageReference Include="Serilog.AspNetCore" Version="8.0.1" />
     <PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />    <PackageReference Include="Serilog.Sinks.Seq" Version="9.1.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />

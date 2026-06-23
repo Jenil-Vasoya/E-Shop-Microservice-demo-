@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace NexusBridge.Shared.Exceptions
+namespace ShopEasy.Shared.Exceptions
 {
     public enum ErrorType
     {

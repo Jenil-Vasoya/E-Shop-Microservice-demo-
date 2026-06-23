@@ -23,12 +23,14 @@ namespace Notification.Infrastructure.Consumers
         IConsumer<DeliveryStatusUpdatedEvent>
     {
         private readonly ILogger<NotificationEventConsumer> _logger;
-        private readonly IServiceProvider _serviceProvider;
+        private readonly INotificationRepository _repository;
+        private readonly IEmailService _emailService;
 
-        public NotificationEventConsumer(ILogger<NotificationEventConsumer> logger, IServiceProvider serviceProvider)
+        public NotificationEventConsumer(ILogger<NotificationEventConsumer> logger, INotificationRepository repository, IEmailService emailService)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
+            _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+            _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
         }
 
         public async Task Consume(ConsumeContext<OrderPlacedEvent> context)
@@ -78,12 +80,9 @@ namespace Notification.Infrastructure.Consumers
         {
             if (string.IsNullOrEmpty(notificationMessage)) return;
 
-            using var scope = _serviceProvider.CreateScope();
-            var repository = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
-
             if (userId == Guid.Empty && orderId != Guid.Empty)
             {
-                var resolvedUserId = await repository.GetUserIdByOrderIdAsync(orderId, cancellationToken);
+                var resolvedUserId = await _repository.GetUserIdByOrderIdAsync(orderId, cancellationToken);
                 if (resolvedUserId.HasValue)
                 {
                     userId = resolvedUserId.Value;
@@ -92,10 +91,10 @@ namespace Notification.Infrastructure.Consumers
 
             if (userId != Guid.Empty)
             {
-                var registeredEmail = await repository.GetUserEmailAsync(userId, cancellationToken);
+                var registeredEmail = await _repository.GetUserEmailAsync(userId, cancellationToken);
                 var recipient = !string.IsNullOrEmpty(registeredEmail)
                     ? registeredEmail
-                    : $"user_{userId.ToString()[..6]}@nexusbridge.com";
+                    : $"user_{userId.ToString()[..6]}@shopeasy.com";
 
                 var log = new NotificationLog
                 {
@@ -108,13 +107,12 @@ namespace Notification.Infrastructure.Consumers
                 };
 
                 _logger.LogInformation("Dispatching notification to {Recipient}: {Message}", log.Recipient, log.Message);
-                await repository.AddAsync(log, cancellationToken);
+                await _repository.AddAsync(log, cancellationToken);
 
                 try
                 {
-                    var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
                     var subject = GetSubjectForEventType(eventType);
-                    await emailService.SendEmailAsync(recipient, subject, notificationMessage);
+                    await _emailService.SendEmailAsync(recipient, subject, notificationMessage);
                 }
                 catch (Exception ex)
                 {

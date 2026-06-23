@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /source
 
 # Copy solution file
-COPY NexusBridge.sln .
+COPY ShopEasy.sln .
 
 # Copy Payment service layers
 COPY src/Services/Payment/Payment.Domain/Payment.Domain.csproj src/Services/Payment/Payment.Domain/

@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /source
 
 # Copy solution file
-COPY NexusBridge.sln .
+COPY ShopEasy.sln .
 
 # Copy Notification service layers
 COPY src/Services/Notification/Notification.Domain/Notification.Domain.csproj src/Services/Notification/Notification.Domain/

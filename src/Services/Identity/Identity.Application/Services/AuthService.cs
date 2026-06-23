@@ -5,7 +5,7 @@ using Identity.Domain.Entities;
 using Identity.Domain.Interfaces;
 using Identity.Application.DTOs;
 using Identity.Application.Interfaces;
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 
 namespace Identity.Application.Services
 {

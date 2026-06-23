@@ -15,12 +15,12 @@ namespace Ordering.Infrastructure.Consumers
     /// </summary>
     public class DeliveryStatusUpdatedConsumer : IConsumer<DeliveryStatusUpdatedEvent>
     {
-        private readonly IServiceProvider _serviceProvider;
+        private readonly IOrderService _orderService;
         private readonly ILogger<DeliveryStatusUpdatedConsumer> _logger;
 
-        public DeliveryStatusUpdatedConsumer(IServiceProvider serviceProvider, ILogger<DeliveryStatusUpdatedConsumer> logger)
+        public DeliveryStatusUpdatedConsumer(IOrderService orderService, ILogger<DeliveryStatusUpdatedConsumer> logger)
         {
-            _serviceProvider = serviceProvider;
+            _orderService = orderService;
             _logger = logger;
         }
 
@@ -29,20 +29,17 @@ namespace Ordering.Infrastructure.Consumers
             var message = context.Message;
             _logger.LogInformation("Received DeliveryStatusUpdatedEvent for Order {OrderId}. Status: {Status}", message.OrderId, message.Status);
 
-            using var scope = _serviceProvider.CreateScope();
-            var orderService = scope.ServiceProvider.GetRequiredService<IOrderService>();
-
             if (message.Status == "InTransit")
             {
                 _logger.LogInformation("Delivery InTransit. Updating Order {OrderId} to Shipped.", message.OrderId);
-                await orderService.UpdateOrderStatusAsync(
+                await _orderService.UpdateOrderStatusAsync(
                     new UpdateOrderStatusRequest(message.OrderId, OrderStatus.Shipped),
                     context.CancellationToken);
             }
             else if (message.Status == "Delivered")
             {
                 _logger.LogInformation("Delivery Delivered. Updating Order {OrderId} to Delivered.", message.OrderId);
-                await orderService.UpdateOrderStatusAsync(
+                await _orderService.UpdateOrderStatusAsync(
                     new UpdateOrderStatusRequest(message.OrderId, OrderStatus.Delivered),
                     context.CancellationToken);
             }

@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /source
 
 # Copy solution file
-COPY NexusBridge.sln .
+COPY ShopEasy.sln .
 
 # Copy Product service layers
 COPY src/Services/Product/Product.Domain/Product.Domain.csproj src/Services/Product/Product.Domain/

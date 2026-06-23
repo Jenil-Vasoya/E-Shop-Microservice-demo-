@@ -16,12 +16,12 @@ namespace Ordering.Infrastructure.Consumers
     /// </summary>
     public class PaymentProcessedConsumer : IConsumer<PaymentProcessedEvent>
     {
-        private readonly IServiceProvider _serviceProvider;
+        private readonly IOrderService _orderService;
         private readonly ILogger<PaymentProcessedConsumer> _logger;
 
-        public PaymentProcessedConsumer(IServiceProvider serviceProvider, ILogger<PaymentProcessedConsumer> logger)
+        public PaymentProcessedConsumer(IOrderService orderService, ILogger<PaymentProcessedConsumer> logger)
         {
-            _serviceProvider = serviceProvider;
+            _orderService = orderService;
             _logger = logger;
         }
 
@@ -30,21 +30,17 @@ namespace Ordering.Infrastructure.Consumers
             var message = context.Message;
             _logger.LogInformation("Received PaymentProcessedEvent for Order {OrderId}. Status: {Status}", message.OrderId, message.Status);
 
-            // Create a DI scope — consumer is singleton but OrderService uses scoped DbContext
-            using var scope = _serviceProvider.CreateScope();
-            var orderService = scope.ServiceProvider.GetRequiredService<IOrderService>();
-
             if (message.Status == "Completed")
             {
                 _logger.LogInformation("Payment completed. Updating Order {OrderId} to Paid.", message.OrderId);
-                await orderService.UpdateOrderStatusAsync(
+                await _orderService.UpdateOrderStatusAsync(
                     new UpdateOrderStatusRequest(message.OrderId, OrderStatus.Paid),
                     context.CancellationToken);
             }
             else if (message.Status == "Failed")
             {
                 _logger.LogWarning("Payment failed. Cancelling Order {OrderId}.", message.OrderId);
-                await orderService.CancelOrderAsync(
+                await _orderService.CancelOrderAsync(
                     new CancelOrderRequest(message.OrderId, "Payment failed during checkout"),
                     Guid.Empty,
                     "Admin",

@@ -7,7 +7,7 @@ using Delivery.Domain.Interfaces;
 using Delivery.Domain.Events;
 using Delivery.Application.DTOs;
 using Delivery.Application.Interfaces;
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 
 namespace Delivery.Application.Services
 {

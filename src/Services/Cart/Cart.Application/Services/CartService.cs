@@ -7,7 +7,7 @@ using Cart.Domain.Entities;
 using Cart.Domain.Interfaces;
 using Cart.Application.DTOs;
 using Cart.Application.Interfaces;
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 
 namespace Cart.Application.Services
 {

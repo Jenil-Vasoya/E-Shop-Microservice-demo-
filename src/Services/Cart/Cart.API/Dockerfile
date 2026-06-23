@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /source
 
 # Copy solution file
-COPY NexusBridge.sln .
+COPY ShopEasy.sln .
 
 # Copy Cart service layers
 COPY src/Services/Cart/Cart.Domain/Cart.Domain.csproj src/Services/Cart/Cart.Domain/

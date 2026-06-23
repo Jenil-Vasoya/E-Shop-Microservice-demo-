@@ -15,12 +15,12 @@ namespace Delivery.Infrastructure.Consumers
     /// </summary>
     public class OrderPaidConsumer : IConsumer<OrderPaidEvent>
     {
-        private readonly IServiceProvider _serviceProvider;
+        private readonly IDeliveryService _deliveryService;
         private readonly ILogger<OrderPaidConsumer> _logger;
 
-        public OrderPaidConsumer(IServiceProvider serviceProvider, ILogger<OrderPaidConsumer> logger)
+        public OrderPaidConsumer(IDeliveryService deliveryService, ILogger<OrderPaidConsumer> logger)
         {
-            _serviceProvider = serviceProvider;
+            _deliveryService = deliveryService;
             _logger = logger;
         }
 
@@ -32,11 +32,8 @@ namespace Delivery.Infrastructure.Consumers
 
             var recipientName = $"Customer (User {message.UserId.ToString()[..6]})";
 
-            using var scope = _serviceProvider.CreateScope();
-            var deliveryService = scope.ServiceProvider.GetRequiredService<IDeliveryService>();
-
             var request = new ScheduleDeliveryRequest(message.OrderId, recipientName, message.ShippingAddress);
-            await deliveryService.ScheduleDeliveryAsync(request, context.CancellationToken);
+            await _deliveryService.ScheduleDeliveryAsync(request, context.CancellationToken);
 
             _logger.LogInformation("Delivery scheduled successfully for Order {OrderId}.", message.OrderId);
         }

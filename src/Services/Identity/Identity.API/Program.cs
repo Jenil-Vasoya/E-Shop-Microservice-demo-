@@ -1,4 +1,4 @@
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 using System;
 using System.IO;
 using System.Text;
@@ -22,6 +22,7 @@ using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Configurations;
 using Identity.Infrastructure.Security;
 using Identity.API.Middleware;
+using OpenTelemetry.Metrics;
 
 // Load .env file variables into environment
 var envDirectory = new DirectoryInfo(Directory.GetCurrentDirectory());
@@ -52,6 +53,7 @@ if (!Directory.Exists(logDirectory))
 }
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
+    .Enrich.WithProperty("Application", "IdentityService")
     .WriteTo.Console()
     .WriteTo.File(Path.Combine(logDirectory, "identity_log.txt"), rollingInterval: RollingInterval.Day)
 	.WriteTo.Seq(Environment.GetEnvironmentVariable("SeqSettings__ServerUrl") ?? "http://localhost:5341")
@@ -73,6 +75,12 @@ builder.Services.AddControllers()
             throw new AppException("Validation failed", errors);
         };
     });
+
+// Add OpenTelemetry Metrics
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddPrometheusExporter());
 
 // Configure JWT Settings with startup validation
 var jwtSettings = new JwtSettings();
@@ -214,6 +222,8 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 {
     Predicate = _ => true
 });
+
+app.MapPrometheusScrapingEndpoint();
 
 // Seed default administrator if not exists
 using (var scope = app.Services.CreateScope())

@@ -8,10 +8,10 @@
 x64/
 x86/
 bld/
-[Ll]og/
-[Ll]ogs/
+[Log]/
+[Log]s/
+logs
 *.log
-
 
 # ==========================================
 # Visual Studio & JetBrains IDE Files
@@ -49,14 +49,6 @@ _ReSharper.Caches/
 docker-compose.override.yml
 
 # ==========================================
-# Local Scripts & Artifacts
-# ==========================================
-run-all.ps1
-run_local.ps1
-setup_projects.ps1
-artifacts/
-
-# ==========================================
 # HTTP Request Tools (Local logs)
 # ==========================================
 .aspnet/
@@ -70,3 +62,4 @@ artifacts/
 Thumbs.db
 desktop.ini
 
+src/Gateway/NexusBridge.Gateway/logs/gateway_log20260612.txt

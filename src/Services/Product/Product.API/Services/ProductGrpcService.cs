@@ -4,7 +4,7 @@ using Grpc.Core;
 using Microsoft.AspNetCore.Authorization;
 using Product.Application.Interfaces;
 using Product.Grpc;
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 
 namespace Product.API.Services
 {

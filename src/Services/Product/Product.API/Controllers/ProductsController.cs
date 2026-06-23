@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Product.Application.DTOs;
 using Product.Application.Interfaces;
-using NexusBridge.Shared.Exceptions;
+using ShopEasy.Shared.Exceptions;
 
 namespace Product.API.Controllers
 {
@@ -36,6 +36,7 @@ namespace Product.API.Controllers
         [ProducesResponseType(typeof(PagedResultDto<ProductDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> Get([FromQuery] GetProductsRequest request, CancellationToken cancellationToken)
         {
+            Response.Headers.Append("X-Server-Name", Environment.MachineName);
             var result = await _productService.GetProductsAsync(request, cancellationToken);
             return Ok(result);
         }
@@ -51,6 +52,7 @@ namespace Product.API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById([FromRoute] Guid id, CancellationToken cancellationToken)
         {
+            Response.Headers.Append("X-Server-Name", Environment.MachineName);
             var result = await _productService.GetProductByIdAsync(id, cancellationToken);
             return Ok(result);
         }
