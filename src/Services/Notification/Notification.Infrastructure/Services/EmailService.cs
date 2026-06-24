@@ -118,6 +118,9 @@ namespace Notification.Infrastructure.Services
             var reasonMatch = Regex.Match(plainTextBody, @"Reason:\s*([^.]+)\.");
             string reason = reasonMatch.Success ? reasonMatch.Groups[1].Value : "";
 
+            var addressMatch = Regex.Match(plainTextBody, @"delivered to ([^!]+)", RegexOptions.IgnoreCase);
+            string deliveryAddress = addressMatch.Success ? addressMatch.Groups[1].Value.Trim() : "";
+
             // Determine email theme colors, emojis, titles, and button labels
             string themeColor = "#4F46E5"; // Default Indigo
             string emoji = "✉️";
@@ -126,7 +129,15 @@ namespace Notification.Infrastructure.Services
             string buttonUrl = "https://shopeasy.com";
 
             string lowerSubject = subject.ToLowerInvariant();
-            if (lowerSubject.Contains("placed") || lowerSubject.Contains("execute"))
+            if (lowerSubject.Contains("delivered"))
+            {
+                themeColor = "#10B981"; // Emerald Green
+                emoji = "🎁";
+                title = "Order Delivered Successfully!";
+                buttonText = "View Order History";
+                buttonUrl = "https://shopeasy.com/orders";
+            }
+            else if (lowerSubject.Contains("placed") || lowerSubject.Contains("execute"))
             {
                 themeColor = "#4F46E5"; // Indigo
                 emoji = "🛍️";
@@ -172,6 +183,10 @@ namespace Notification.Infrastructure.Services
             if (!string.IsNullOrEmpty(transactionId))
             {
                 detailsList.Add($"<tr><th>Transaction ID</th><td><code style=\"font-family: monospace; background: #f3f4f6; padding: 2px 4px; border-radius: 4px;\">{transactionId}</code></td></tr>");
+            }
+            if (!string.IsNullOrEmpty(deliveryAddress))
+            {
+                detailsList.Add($"<tr><th>Delivered To</th><td style=\"color: #1f2937; font-weight: 500;\">{deliveryAddress}</td></tr>");
             }
             if (!string.IsNullOrEmpty(reason))
             {

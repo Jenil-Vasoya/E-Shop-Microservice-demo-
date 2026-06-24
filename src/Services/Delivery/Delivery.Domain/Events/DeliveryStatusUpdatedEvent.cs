@@ -28,14 +28,20 @@ namespace Delivery.Domain.Events
         public DateTime EstimatedDeliveryTime { get; }
 
         /// <summary>
+        /// Gets the shipping address for the delivery.
+        /// </summary>
+        public string ShippingAddress { get; }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="DeliveryStatusUpdatedEvent"/> class.
         /// </summary>
-        public DeliveryStatusUpdatedEvent(Guid deliveryId, Guid orderId, string status, DateTime estimatedDeliveryTime)
+        public DeliveryStatusUpdatedEvent(Guid deliveryId, Guid orderId, string status, DateTime estimatedDeliveryTime, string shippingAddress)
         {
             DeliveryId = deliveryId;
             OrderId = orderId;
             Status = status;
             EstimatedDeliveryTime = estimatedDeliveryTime;
+            ShippingAddress = shippingAddress;
         }
     }
 }

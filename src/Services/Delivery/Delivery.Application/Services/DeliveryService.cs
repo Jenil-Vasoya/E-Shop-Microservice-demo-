@@ -68,7 +68,8 @@ namespace Delivery.Application.Services
                     delivery.Id,
                     delivery.OrderId,
                     delivery.Status.ToString(),
-                    delivery.EstimatedDeliveryTime);
+                    delivery.EstimatedDeliveryTime,
+                    delivery.ShippingAddress);
 
                 await _eventPublisher.PublishAsync(statusEvent, "delivery.status.updated", cancellationToken);
             }
@@ -115,7 +116,8 @@ namespace Delivery.Application.Services
                     delivery.Id,
                     delivery.OrderId,
                     delivery.Status.ToString(),
-                    delivery.EstimatedDeliveryTime);
+                    delivery.EstimatedDeliveryTime,
+                    delivery.ShippingAddress);
 
                 await _eventPublisher.PublishAsync(statusEvent, "delivery.status.updated", cancellationToken);
             }
@@ -182,7 +184,8 @@ namespace Delivery.Application.Services
                         delivery.Id,
                         delivery.OrderId,
                         delivery.Status.ToString(),
-                        delivery.EstimatedDeliveryTime);
+                        delivery.EstimatedDeliveryTime,
+                        delivery.ShippingAddress);
 
                     await _eventPublisher.PublishAsync(statusEvent, "delivery.status.updated", cancellationToken);
                 }
@@ -213,7 +216,8 @@ namespace Delivery.Application.Services
                         newDelivery.Id,
                         newDelivery.OrderId,
                         newDelivery.Status.ToString(),
-                        newDelivery.EstimatedDeliveryTime);
+                        newDelivery.EstimatedDeliveryTime,
+                        newDelivery.ShippingAddress);
 
                     await _eventPublisher.PublishAsync(statusEvent, "delivery.status.updated", cancellationToken);
                 }

@@ -72,7 +72,12 @@ namespace Notification.Infrastructure.Consumers
             if (message.Status == "InTransit")
             {
                 var notificationMessage = $"Dear Customer, your order {message.OrderId} is out for delivery! Our courier is on the way.";
-                await ProcessNotificationAsync(Guid.Empty, message.OrderId, notificationMessage, "delivery.status.updated", context.CancellationToken);
+                await ProcessNotificationAsync(Guid.Empty, message.OrderId, notificationMessage, "delivery.intransit", context.CancellationToken);
+            }
+            else if (message.Status == "Delivered")
+            {
+                var notificationMessage = $"Dear Customer, your order {message.OrderId} has been successfully delivered to {message.ShippingAddress}! Thank you for shopping with ShopEasy.";
+                await ProcessNotificationAsync(Guid.Empty, message.OrderId, notificationMessage, "delivery.delivered", context.CancellationToken);
             }
         }
 
@@ -110,27 +115,28 @@ namespace Notification.Infrastructure.Consumers
                 await _repository.AddAsync(log, cancellationToken);
 
                 try
-                {
-                    var subject = GetSubjectForEventType(eventType);
-                    await _emailService.SendEmailAsync(recipient, subject, notificationMessage);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Failed to dispatch email through IEmailService for user {UserId}", userId);
-                }
-            }
-        }
-
-        private string GetSubjectForEventType(string eventType)
-        {
-            return eventType switch
-            {
-                "order.placed" => "ShopEasy - Order Placed Successfully",
-                "order.cancelled" => "ShopEasy - Order Cancelled",
-                "payment.processed" => "ShopEasy - Payment Processed Successfully",
-                "delivery.status.updated" => "ShopEasy - Order Out for Delivery",
-                _ => "ShopEasy - Notification"
-            };
-        }
+                 {
+                     var subject = GetSubjectForEventType(eventType);
+                     await _emailService.SendEmailAsync(recipient, subject, notificationMessage);
+                 }
+                 catch (Exception ex)
+                 {
+                     _logger.LogError(ex, "Failed to dispatch email through IEmailService for user {UserId}", userId);
+                 }
+             }
+         }
+ 
+         private string GetSubjectForEventType(string eventType)
+         {
+             return eventType switch
+             {
+                 "order.placed" => "ShopEasy - Order Placed Successfully",
+                 "order.cancelled" => "ShopEasy - Order Cancelled",
+                 "payment.processed" => "ShopEasy - Payment Processed Successfully",
+                 "delivery.intransit" => "ShopEasy - Order Out for Delivery",
+                 "delivery.delivered" => "ShopEasy - Order Delivered Successfully",
+                 _ => "ShopEasy - Notification"
+             };
+         }
     }
 }

@@ -47,7 +47,8 @@ namespace Ordering.UnitTests.Consumers
                 Guid.NewGuid(),
                 orderId,
                 "InTransit",
-                DateTime.UtcNow);
+                DateTime.UtcNow,
+                "123 Main St, New York, NY");
 
             // Act
             await harness.Bus.Publish(deliveryEvent);
@@ -80,7 +81,8 @@ namespace Ordering.UnitTests.Consumers
                 Guid.NewGuid(),
                 orderId,
                 "Delivered",
-                DateTime.UtcNow);
+                DateTime.UtcNow,
+                "123 Main St, New York, NY");
 
             // Act
             await harness.Bus.Publish(deliveryEvent);
